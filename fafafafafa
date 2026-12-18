@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruang Tunggu &amp; Catatan Hati untuk Una</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FBF6EE;
+      --bg-warm: #F5ECDF;
+      --card-bg: #FFFDF9;
+      --terracotta: #C97A63;
+      --terracotta-dark: #A95D47;
+      --terracotta-soft: rgba(201, 122, 99, 0.14);
+      --olive: #7B8E69;
+      --olive-dark: #5C6E4C;
+      --olive-soft: rgba(123, 142, 105, 0.15);
+      --ink: #2D2622;
+      --ink-muted: #6B5E55;
+      --border: rgba(93, 74, 62, 0.14);
+      --shadow-soft: 0 14px 36px rgba(109, 78, 58, 0.08);
+      --shadow-hover: 0 20px 44px rgba(109, 78, 58, 0.13);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(165deg, var(--bg-cream) 0%, var(--bg-warm) 55%, #EFE3D2 100%);
+      color: var(--ink);
+      line-height: 1.72;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(226, 158, 132, 0.18), transparent 36%),
+        radial-gradient(circle at 86% 20%, rgba(152, 173, 128, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(214, 165, 136, 0.14), transparent 45%);
+    }
+
+    #dust-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+
+    #dust-canvas.hidden-dust {
+      opacity: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 20px 84px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 34px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.78);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--terracotta);
+    }
+
+    .dust-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(109, 78, 58, 0.06);
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+
+    .dust-toggle:hover {
+      transform: translateY(-1px);
+      border-color: rgba(123, 142, 105, 0.45);
+    }
+
+    .switch-track {
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background: var(--olive);
+      position: relative;
+      transition: background var(--transition);
+      flex-shrink: 0;
+    }
+
+    .dust-toggle[aria-pressed="false"] .switch-track {
+      background: #CFC4B8;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 17px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #FFFDF9;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+      transition: left var(--transition);
+    }
+
+    .dust-toggle[aria-pressed="false"] .switch-thumb {
+      left: 2px;
+    }
+
+    header.hero {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 42px 34px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header.hero::after {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201, 122, 99, 0.16), transparent 72%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--olive-soft);
+      color: var(--olive-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.15rem, 5vw, 3.25rem);
+      line-height: 1.14;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--terracotta-dark);
+    }
+
+    .hero-lead {
+      font-size: 1.02rem;
+      color: var(--ink-muted);
+      max-width: 62ch;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border-color var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--terracotta);
+      color: #FFFDF9;
+      box-shadow: 0 8px 20px rgba(201, 122, 99, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--terracotta-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: var(--olive-soft);
+      color: var(--olive-dark);
+      border-color: rgba(123, 142, 105, 0.26);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(123, 142, 105, 0.24);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--terracotta);
+      color: var(--terracotta-dark);
+      background: rgba(201, 122, 99, 0.05);
+    }
+
+    section.card-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 28px;
+    }
+
+    .section-header {
+      margin-bottom: 22px;
+    }
+
+    .section-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--olive-dark);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.65rem, 3.4vw, 2.25rem);
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-desc {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      border-color: rgba(201, 122, 99, 0.45);
+    }
+
+    .tab-btn.active {
+      background: var(--terracotta);
+      color: #FFFDF9;
+      border-color: var(--terracotta);
+      box-shadow: 0 6px 16px rgba(201, 122, 99, 0.24);
+    }
+
+    .memory-panel {
+      display: none;
+      background: linear-gradient(145deg, #FCF8F2, #F7EFE3);
+      border: 1px solid rgba(123, 142, 105, 0.24);
+      border-radius: var(--radius-md);
+      padding: 26px;
+      animation: fadeTab 0.32s ease;
+    }
+
+    .memory-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeTab {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .memory-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--terracotta-dark);
+      background: var(--terracotta-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .memory-panel h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .memory-panel p {
+      color: var(--ink);
+      font-size: 0.98rem;
+      margin-bottom: 14px;
+    }
+
+    .memory-note {
+      font-size: 0.88rem;
+      color: var(--olive-dark);
+      font-style: italic;
+      border-left: 3px solid var(--olive);
+      padding-left: 12px;
+    }
+
+    .letter-box {
+      background: #FCF9F4;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--terracotta);
+      border-radius: var(--radius-md);
+      padding: 28px 26px;
+    }
+
+    .letter-salutation {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--terracotta-dark);
+      margin-bottom: 14px;
+    }
+
+    .letter-box p {
+      margin-bottom: 15px;
+      font-size: 0.97rem;
+      color: var(--ink);
+    }
+
+    .letter-box p:last-of-type {
+      margin-bottom: 18px;
+    }
+
+    .letter-sign {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      color: var(--ink-muted);
+    }
+
+    .reply-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .preset-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .preset-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
+    }
+
+    .preset-option:hover {
+      border-color: rgba(201, 122, 99, 0.5);
+      background: #FFFDF9;
+    }
+
+    .preset-option.selected {
+      border-color: var(--terracotta);
+      background: rgba(201, 122, 99, 0.08);
+    }
+
+    .preset-option input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--terracotta-dark);
+      flex-shrink: 0;
+    }
+
+    .preset-title {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--olive-dark);
+      margin-bottom: 2px;
+    }
+
+    .preset-text {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .field-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    label.field-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FFFDF9;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    input[type="tel"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px rgba(201, 122, 99, 0.16);
+    }
+
+    textarea {
+      min-height: 108px;
+      resize: vertical;
+    }
+
+    .reply-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .toast-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--olive);
+      color: #FFFDF9;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      padding-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      header.hero,
+      section.card-section {
+        padding: 24px 20px;
+        border-radius: 20px;
+      }
+
+      .memory-panel,
+      .letter-box {
+        padding: 20px 18px;
+      }
+
+      .hero-actions .btn,
+      .reply-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="dust-canvas" aria-hidden="true"></canvas>
+
+  <div class="container">
+    <div class="topbar">
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Pagi yang Tenang &bull; Untuk Una</span>
+      </div>
+
+      <button
+        type="button"
+        id="dustToggle"
+        class="dust-toggle"
+        aria-pressed="true"
+        aria-label="Nyalakan atau matikan partikel cahaya debu pagi"
+      >
+        <span>Cahaya Pagi</span>
+        <span class="switch-track" aria-hidden="true">
+          <span class="switch-thumb"></span>
+        </span>
+      </button>
+    </div>
+
+    <header class="hero">
+      <div class="eyebrow">Ruang Tunggu &amp; Catatan Hati</div>
+      <h1>Selamat pagi, <em>Una</em>—ada ruang hangat yang selalu kusiapkan pelan.</h1>
+      <p class="hero-lead">
+        Halaman kecil ini bukan paksaan dan bukan tuntutan. Hanya tempat tenang tempatku menyimpan rasa rindu yang dewasa, mengakui hal-hal yang sempat kurang, dan membuka pintu obrolan kalau suatu hari Una merasa siap.
+      </p>
+      <div class="hero-actions">
+        <a href="#kartu-rindu" class="btn btn-primary">Baca Kartu Rindu Una</a>
+        <a href="#surat-hati" class="btn btn-secondary">Surat Kejujuran Hati</a>
+        <a href="#panel-balasan" class="btn btn-outline">Kirim Balasan</a>
+      </div>
+    </header>
+
+    <section id="kartu-rindu" class="card-section">
+      <div class="section-header">
+        <span class="section-tag">Kartu Tab Rindu</span>
+        <h2>Hal-hal kecil tentang Una yang sering terlintas</h2>
+        <p class="section-desc">Pilih salah satu tab di bawah untuk membaca potongan ingatan yang hangat dan jujur.</p>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Kategori rindu untuk Una">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-sapaan" id="tab-sapaan">
+          Sapaan Pagi
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tawa" id="tab-tawa">
+          Cerita &amp; Tawa
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-diam" id="tab-diam">
+          Hening yang Nyaman
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-harapan" id="tab-harapan">
+          Harapan Pelan
+        </button>
+      </div>
+
+      <div id="panel-sapaan" class="memory-panel active" role="tabpanel" aria-labelledby="tab-sapaan">
+        <span class="memory-badge">01 &bull; Sapaan Pagi</span>
+        <h3>Cara Una memulai hari yang selalu terasa menenangkan</h3>
+        <p>
+          Ada hangat tersendiri dari kebiasaan sederhana saat kita saling menyapa di awal hari—menanyakan kabar, rencana kecil hari ini, atau sekadar memastikan semuanya baik-baik saja. Saat cahaya pagi masuk ke kamar, ingatan tentang ritme hangat itu sering datang tanpa permisi.
+        </p>
+        <p class="memory-note">Rindu terbaik bukan yang bikin sesak, melainkan yang membuatku ingin menjadi pribadi yang lebih lembut.</p>
+      </div>
+
+      <div id="panel-tawa" class="memory-panel" role="tabpanel" aria-labelledby="tab-tawa">
+        <span class="memory-badge">02 &bull; Cerita &amp; Tawa</span>
+        <h3>Obrolan ringan yang berubah jadi cerita panjang</h3>
+        <p>
+          Aku sering teringat betapa mudahnya topik kecil berubah jadi obrolan panjang bersama Una. Dari hal sepele di jalan sampai cerita random yang bikin senyum sendiri, kebersamaan itu membuat hari-hari biasa terasa punya warna.
+        </p>
+        <p class="memory-note">Kalau nanti kita bisa ngobrol lagi, aku ingin mendengarkan cerita Una dengan lebih sabar.</p>
+      </div>
+
+      <div id="panel-diam" class="memory-panel" role="tabpanel" aria-labelledby="tab-diam">
+        <span class="memory-badge">03 &bull; Hening yang Nyaman</span>
+        <h3>Diam tanpa harus buru-buru mengisi kata</h3>
+        <p>
+          Salah satu hal paling berharga adalah saat berada di dekat Una tidak menuntut untuk selalu ramai. Diam pun bisa terasa aman, seolah sama-sama tahu bahwa tidak ada yang perlu disembunyikan.
+        </p>
+        <p class="memory-note">Ketenangan seperti itulah yang membuatku belajar menghargai arti hadir sepenuhnya.</p>
+      </div>
+
+      <div id="panel-harapan" class="memory-panel" role="tabpanel" aria-labelledby="tab-harapan">
+        <span class="memory-badge">04 &bull; Harapan Pelan</span>
+        <h3>Kesempatan untuk memperbaiki langkah, tanpa tergesa</h3>
+        <p>
+          Aku tidak datang membawa janji muluk yang berlebihan. Aku hanya berharap, jika semesta mengizinkan, kita bisa memulai percakapan baru dengan kepala dingin, hati yang lebih lapang, dan saling menghargai batas masing-masing.
+        </p>
+        <p class="memory-note">Apa pun keputusan Una, doaku untuk kebaikan dan ketenangan Una tetap tulus.</p>
+      </div>
+    </section>
+
+    <section id="surat-hati" class="card-section">
+      <div class="section-header">
+        <span class="section-tag">Surat Kejujuran Hati</span>
+        <h2>Jujur soal rindu, belajar, dan tidak memaksa</h2>
+        <p class="section-desc">Sebuah catatan terbuka supaya Una tahu niatku yang sebenarnya.</p>
+      </div>
+
+      <div class="letter-box">
+        <div class="letter-salutation">Untuk Una,</div>
+        <p>
+          Aku menulis ini dengan penuh kejujuran. Selama waktu berjalan, aku sadar bahwa rasa kangenku ke Una bukan sekadar ingin kembali ke masa lalu, tapi keinginan tulus untuk memperbaiki bagian-bagian yang dulu belum sempat kubenahi dengan baik.
+        </p>
+        <p>
+          Aku mengakui pernah melakukan kekeliruan, kurang peka, atau membuat Una merasa tidak sepenuhnya didengar. Mengakui itu tidak menjatuhkan harga diriku—justru membuatku lebih mengerti bagaimana cara menyayangi dengan lebih dewasa dan bertanggung jawab.
+        </p>
+        <p>
+          Di saat yang sama, aku benar-benar menghormati ruang dan perasaan Una. Kalau Una belum siap, butuh waktu lebih lama, atau memilih jalan yang berbeda, aku tidak ingin menjadikan rasa rinduku sebagai beban untuk Una. Halaman ini ada agar Una bisa membaca perasaanku dengan tenang, tanpa tekanan apa pun.
+        </p>
+        <div class="letter-sign">Dengan tulus dan penuh hormat, seseorang yang masih menaruh peduli untuk Una.</div>
+      </div>
+    </section>
+
+    <section id="panel-balasan" class="card-section">
+      <div class="section-header">
+        <span class="section-tag">Panel Ajakan Balikan &amp; Balasan</span>
+        <h2>Pilih pesan yang paling pas dengan perasaanmu</h2>
+        <p class="section-desc">
+          Klik salah satu opsi pesan di bawah untuk mengisi kotak teks, edit sesuai gayamu sendiri, lalu kirim lewat WhatsApp atau salin pesannya.
+        </p>
+      </div>
+
+      <div class="reply-grid">
+        <div class="preset-list" role="radiogroup" aria-label="Pilihan opsi pesan balasan">
+          <label class="preset-option selected">
+            <input type="radio" name="presetMsg" value="Hai, aku sudah baca halaman yang kamu buat. Aku juga lagi butuh waktu buat mikir pelan-pelan, tapi makasih ya sudah nulis dengan jujur." checked />
+            <span>
+              <span class="preset-title">Opsi 1 &bull; Tenang &amp; Butuh Waktu</span>
+              <span class="preset-text">"Hai, aku sudah baca halaman yang kamu buat. Aku juga lagi butuh waktu buat mikir pelan-pelan, tapi makasih ya sudah nulis dengan jujur."</span>
+            </span>
+          </label>
+
+          <label class="preset-option">
+            <input type="radio" name="presetMsg" value="Hai, jujur aku juga kangen ngobrol santai kayak dulu. Boleh kita mulai pelan-pelan dulu dari obrolan biasa?" />
+            <span>
+              <span class="preset-title">Opsi 2 &bull; Terbuka Mulai Pelan-Pelan</span>
+              <span class="preset-text">"Hai, jujur aku juga kangen ngobrol santai kayak dulu. Boleh kita mulai pelan-pelan dulu dari obrolan biasa?"</span>
+            </span>
+          </label>
+
+          <label class="preset-option">
+            <input type="radio" name="presetMsg" value="Makasih ya atas semua doa dan kata-katanya. Untuk sekarang aku belum bisa kasih jawaban apa-apa, semoga kita sama-sama baik-baik saja ya." />
+            <span>
+              <span class="preset-title">Opsi 3 &bull; Jujur &amp; Menjaga Batas</span>
+              <span class="preset-text">"Makasih ya atas semua doa dan kata-katanya. Untuk sekarang aku belum bisa kasih jawaban apa-apa, semoga kita sama-sama baik-baik saja ya."</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="field-group">
+          <label for="waNumber" class="field-label">Nomor WhatsApp Tujuan (Opsional)</label>
+          <input
+            type="tel"
+            id="waNumber"
+            placeholder="Contoh: 6281234567890 (kosongkan jika ingin memilih kontak di WhatsApp)"
+            autocomplete="tel"
+          />
+          <span class="field-hint">Gunakan format kode negara tanpa tanda + atau spasi, misalnya 6281234567890. Jika dikosongkan, WhatsApp akan membuka daftar kontak/obrolan.</span>
+        </div>
+
+        <div class="field-group">
+          <label for="messageBox" class="field-label">Isi Pesan yang Akan Dikirim atau Disalin</label>
+          <textarea id="messageBox" aria-label="Isi pesan balasan">Hai, aku sudah baca halaman yang kamu buat. Aku juga lagi butuh waktu buat mikir pelan-pelan, tapi makasih ya sudah nulis dengan jujur.</textarea>
+        </div>
+
+        <div class="reply-actions">
+          <button type="button" id="sendWaBtn" class="btn btn-primary">Kirim ke WhatsApp</button>
+          <button type="button" id="copyMsgBtn" class="btn btn-secondary">Salin Pesan</button>
+          <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+            Pesan berhasil disalin ke clipboard!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Dibuat dengan nuansa hangat pagi hari untuk Una &bull; Ruang tenang tanpa paksaan.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Tab Interaktif Kartu Rindu
+      const tabs = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.memory-panel');
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const targetId = tab.getAttribute('aria-controls');
+
+          tabs.forEach((t) => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+          });
+
+          panels.forEach((p) => {
+            p.classList.remove('active');
+          });
+
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+
+          const activePanel = document.getElementById(targetId);
+          if (activePanel) {
+            activePanel.classList.add('active');
+          }
+        });
+      });
+
+      // 2. Pilihan Opsi Pesan, WhatsApp, dan Salin Clipboard
+      const presetRadios = document.querySelectorAll('input[name="presetMsg"]');
+      const presetLabels = document.querySelectorAll('.preset-option');
+      const messageBox = document.getElementById('messageBox');
+      const waNumberInput = document.getElementById('waNumber');
+      const sendWaBtn = document.getElementById('sendWaBtn');
+      const copyMsgBtn = document.getElementById('copyMsgBtn');
+      const toastBanner = document.getElementById('toastBanner');
+
+      let toastTimer = null;
+      function showToast(text) {
+        toastBanner.textContent = text;
+        toastBanner.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('show');
+        }, 2600);
+      }
+
+      presetRadios.forEach((radio, idx) => {
+        radio.addEventListener('change', () => {
+          presetLabels.forEach((lbl) => lbl.classList.remove('selected'));
+          if (presetLabels[idx]) {
+            presetLabels[idx].classList.add('selected');
+          }
+          messageBox.value = radio.value;
+        });
+      });
+
+      sendWaBtn.addEventListener('click', () => {
+        const rawText = messageBox.value.trim();
+        if (!rawText) {
+          showToast('Tulis atau pilih pesan dulu sebelum mengirim.');
+          messageBox.focus();
+          return;
+        }
+
+        const cleanPhone = waNumberInput.value.replace(/[^0-9]/g, '');
+        const encodedText = encodeURIComponent(rawText);
+        const waUrl = cleanPhone
+          ? `https://wa.me/${cleanPhone}?text=${encodedText}`
+          : `https://wa.me/?text=${encodedText}`;
+
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      copyMsgBtn.addEventListener('click', async () => {
+        const textToCopy = messageBox.value;
+        if (!textToCopy.trim()) {
+          showToast('Tidak ada teks untuk disalin.');
+          return;
+        }
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(textToCopy);
+          } else {
+            messageBox.select();
+            document.execCommand('copy');
+          }
+          showToast('Pesan berhasil disalin!');
+        } catch (err) {
+          messageBox.select();
+          document.execCommand('copy');
+          showToast('Pesan berhasil disalin!');
+        }
+      });
+
+      // 3. Partikel Cahaya Debu Pagi Lembut (Canvas)
+      const canvas = document.getElementById('dust-canvas');
+      const ctx = canvas.getContext('2d');
+      const dustToggle = document.getElementById('dustToggle');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let dustEnabled = !prefersReducedMotion;
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      let animationFrameId = null;
+
+      function updateToggleUI() {
+        dustToggle.setAttribute('aria-pressed', String(dustEnabled));
+        if (dustEnabled) {
+          canvas.classList.remove('hidden-dust');
+        } else {
+          canvas.classList.add('hidden-dust');
+        }
+      }
+
+      function createParticles() {
+        const count = Math.min(42, Math.max(18, Math.floor((width * height) / 34000)));
+        const palette = [
+          'rgba(235, 179, 140, 0.45)',
+          'rgba(184, 198, 152, 0.42)',
+          'rgba(255, 244, 214, 0.65)',
+          'rgba(214, 143, 118, 0.34)'
+        ];
+
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 1.6 + Math.random() * 3.2,
+          vx: (Math.random() - 0.5) * 0.24,
+          vy: -0.12 - Math.random() * 0.24,
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.008 + Math.random() * 0.012,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        }));
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        createParticles();
+      }
+
+      function renderParticles() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.phase += p.twinkleSpeed;
+
+          if (p.y < -16) {
+            p.y = height + 16;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -16) p.x = width + 16;
+          if (p.x > width + 16) p.x = -16;
+
+          const glowFactor = 0.55 + 0.45 * Math.sin(p.phase);
+
+          ctx.save();
+          ctx.globalAlpha = glowFactor;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.75, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 253, 247, 0.8)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (dustEnabled) {
+          animationFrameId = requestAnimationFrame(renderParticles);
+        } else {
+          animationFrameId = null;
+        }
+      }
+
+      dustToggle.addEventListener('click', () => {
+        dustEnabled = !dustEnabled;
+        updateToggleUI();
+        if (dustEnabled && !animationFrameId) {
+          renderParticles();
+        } else if (!dustEnabled && animationFrameId) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      updateToggleUI();
+      if (dustEnabled) {
+        renderParticles();
+      }
+    })();
+  </script>
+</body>
+</html>
